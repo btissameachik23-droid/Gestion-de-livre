@@ -1,0 +1,62 @@
+{% extends 'catalog/index.html' %} 
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="text-center mb-5 fw-bold text-dark text-uppercase">Tableau de Bord - Espace Gestion</h2>
+    
+    <div class="row text-center mb-5 g-3">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white shadow-sm border-0" style="border-radius: 15px;">
+                <div class="card-body p-4">
+                    <h6 class="text-uppercase small fw-bold opacity-75">Total Livres</h6>
+                    <h2 class="fw-bold mb-0">{{ total_livres }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white shadow-sm border-0" style="border-radius: 15px;">
+                <div class="card-body p-4">
+                    <h6 class="text-uppercase small fw-bold opacity-75">Catégories</h6>
+                    <h2 class="fw-bold mb-0">{{ total_categories }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white shadow-sm border-0" style="border-radius: 15px;">
+                <div class="card-body p-4">
+                    <h6 class="text-uppercase small fw-bold opacity-75">Livres Vendus</h6>
+                    <h2 class="fw-bold mb-0">{{ livres_vendus }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center g-4">
+        <div class="col-md-5">
+            <div class="card shadow border-0 p-4 h-100" style="border-radius: 20px;">
+                <div class="card-body text-center">
+                    <div class="fs-1 mb-3">⚙️</div>
+                    <h4 class="card-title fw-bold">Gestion des Catégories</h4>
+                    <p class="text-muted">Ajouter, modifier ou supprimer les catégories (Roman, Histoire, etc.)</p>
+                    <a href="/admin/catalog/categorie/" class="btn btn-warning w-100 fw-bold py-2 shadow-sm">Accéder à l'Admin</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card shadow border-0 p-4 h-100" style="border-radius: 20px;">
+                <div class="card-body text-center">
+                    <div class="fs-1 mb-3">📚</div>
+                    <h4 class="card-title fw-bold">Gestion des Livres</h4>
+                    <p class="text-muted">Voir vos annonces, les modifier ou en ajouter de nouvelles.</p>
+                    <a href="{% url 'home' %}" class="btn btn-primary w-100 fw-bold py-2 shadow-sm">Voir le Catalogue</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-5 text-center">
+        <a href="{% url 'welcome' %}" class="text-muted text-decoration-none">← Retour à l'accueil</a>
+    </div>
+</div>
+{% endblock %}

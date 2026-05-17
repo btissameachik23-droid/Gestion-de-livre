@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ma Librairie</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .card-img-top { height: 250px; object-fit: cover; }
+        .navbar-brand { font-weight: bold; }
+        .card { transition: transform 0.2s; border-radius: 12px; overflow: hidden; }
+        .card:hover { transform: translateY(-5px); }
+        .search-card { border-radius: 15px; border: none; }
+    </style>
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow">
+        <div class="container">
+            <a class="navbar-brand" href="/">📚 Ma Librairie</a>
+            <div class="navbar-nav ms-auto align-items-center">
+                {% if user.is_authenticated %}
+                    <a class="btn btn-outline-success btn-sm me-3" href="{% url 'ajouter_livre' %}">+ Ajouter un livre</a>
+                    <span class="nav-link text-light me-3 small">Bonjour, <strong>{{ user.username }}</strong></span>
+                    <form action="{% url 'logout' %}" method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm">Déconnexion</button>
+                    </form>
+                {% else %}
+                    <a class="btn btn-primary btn-sm" href="{% url 'login' %}">Connexion</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-3">
+        
+        {% block content %}
+        {% endblock %}
+
+        <div class="row justify-content-center mb-5">
+            <div class="col-md-8">
+                <div class="card shadow-sm search-card">
+                    <div class="card-body p-4">
+                        <form action="{% url 'home' %}" method="get" class="d-flex gap-2">
+                            <input type="text" 
+                                   name="q" 
+                                   class="form-control form-control-lg border-primary" 
+                                   placeholder="🔍 Rechercher un livre (ex: Histoire, Maths...)" 
+                                   value="{{ request.GET.q|default:'' }}"
+                                   style="border-radius: 10px;">
+                            
+                            <button type="submit" class="btn btn-primary btn-lg px-4" style="border-radius: 10px;">
+                                Chercher
+                            </button>
+                            
+                            {% if request.GET.q %}
+                                <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-lg d-flex align-items-center" style="border-radius: 10px;">
+                                    X
+                                </a>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h1 class="text-center mb-5 text-primary text-uppercase fw-bold">Liste des Livres Disponibles</h1>
+        
+        <div class="row">
+            {% for b in books %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    {% if b.image %}
+                        <img src="{{ b.image.url }}" class="card-img-top" alt="{{ b.titre }}">
+                    {% else %}
+                        <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 250px;">
+                            No Image
+                        </div>
+                    {% endif %}
+
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title fw-bold">{{ b.titre }}</h5>
+                        <p class="card-text text-muted mb-2">
+                            <span class="badge bg-info text-dark">{{ b.categorie.libelle }}</span>
+                            {% if b.vendeur %}
+                                <small class="ms-2">👤 {{ b.vendeur.username }}</small>
+                            {% endif %}
+                        </p>
+
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="badge bg-success fs-5">{{ b.prix }} DH</span>
+                            <span class="text-primary fw-bold small">{{ b.get_etat_display }}</span>
+                        </div>
+
+                        {% if b.telephone %}
+                            <a href="https://wa.me/{{ b.telephone }}?text=Bonjour, je suis intéressé par votre livre: {{ b.titre }}" 
+                               target="_blank" 
+                               class="btn btn-success btn-sm w-100 mt-3 d-flex align-items-center justify-content-center">
+                               💬 Acheter via WhatsApp
+                            </a>
+                        {% endif %}
+
+                        {% if user.is_authenticated and b.vendeur == user %}
+                            <hr>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'modifier_livre' b.id %}" class="btn btn-outline-primary btn-sm flex-grow-1">
+                                    ✏️ Modifier
+                                </a>
+                                <a href="{% url 'supprimer_livre' b.id %}" class="btn btn-outline-danger btn-sm flex-grow-1" 
+                                   onclick="return confirm('Voulez-vous vraiment supprimer cette annonce ?')">
+                                    🗑 Supprimer
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+                <div class="col-12 text-center">
+                    <p class="lead text-muted">
+                        {% if request.GET.q %}
+                            Aucun livre ne correspond à "{{ request.GET.q }}".
+                        {% else %}
+                            Aucun livre n'est disponible pour le moment.
+                        {% endif %}
+                    </p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

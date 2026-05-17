@@ -1,0 +1,16 @@
+{% extends "catalog/index.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-body">
+            <h2 class="text-center mb-4">Ajouter un nouveau livre</h2>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-success w-100">Publier l'annonce</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
